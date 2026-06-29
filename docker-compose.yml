@@ -1,0 +1,37 @@
+services:
+  pr-agent:
+    build: .
+    ports:
+      - "8081:8081"
+    environment:
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      - MODEL=${MODEL:-gpt-4o-mini}
+      - REDIS_URL=redis://redis:6379/0
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      # ChromaDB 持久化：容器重启后向量库数据不丢失
+      - chroma_data:/app/.chroma
+      # 规范文档热更新：修改 docs/ 无需重新构建镜像
+      - ./docs:/app/docs:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+  redis_data:

@@ -1,0 +1,24 @@
+{
+  "id": "case_001",
+  "description": "useEffect 裸用 fetch + catch(e: any) + img 缺少 alt",
+  "category": "ui_component",
+  "filename": "src/components/UserCard.tsx",
+  "patch": "+import React from 'react'\n+export function UserCard({ userId }) {\n+  const [user, setUser] = React.useState(null)\n+  React.useEffect(() => {\n+    async function load() {\n+      try {\n+        const resp = await fetch('/api/users/' + userId)\n+        setUser(await resp.json())\n+      } catch (e: any) {\n+        console.error(e.message)\n+      }\n+    }\n+    load()\n+  }, [userId])\n+  if (!user) return null\n+  return <div><img src={user.avatar} /><h2>{user.name}</h2></div>\n+}",
+  "expected_issues": [
+    {
+      "category_keywords": ["useRequest", "fetch", "hooks"],
+      "severity": "block",
+      "description": "useEffect 裸用 fetch，违反 react-hooks 规范"
+    },
+    {
+      "category_keywords": ["any", "unknown", "typescript"],
+      "severity": "block",
+      "description": "catch(e: any) 违反 TypeScript 规范"
+    },
+    {
+      "category_keywords": ["alt", "accessibility", "img"],
+      "severity": "block",
+      "description": "img 缺少 alt 属性"
+    }
+  ]
+}

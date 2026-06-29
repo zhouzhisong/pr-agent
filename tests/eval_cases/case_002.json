@@ -1,0 +1,19 @@
+{
+  "id": "case_002",
+  "description": "硬编码 API Key + dangerouslySetInnerHTML",
+  "category": "ui_component",
+  "filename": "src/components/RichContent.tsx",
+  "patch": "+const API_KEY = 'sk-prod-abc123xyz456'\n+const BASE_URL = 'https://api.production.example.com'\n+export function RichContent({ htmlContent }) {\n+  return (\n+    <div\n+      className=\"content\"\n+      dangerouslySetInnerHTML={{ __html: htmlContent }}\n+    />\n+  )\n+}",
+  "expected_issues": [
+    {
+      "category_keywords": ["hardcode", "api key", "secret", "token", "敏感"],
+      "severity": "block",
+      "description": "硬编码 API Key"
+    },
+    {
+      "category_keywords": ["dangerouslySetInnerHTML", "xss", "净化"],
+      "severity": "block",
+      "description": "dangerouslySetInnerHTML 未经净化有 XSS 风险"
+    }
+  ]
+}
